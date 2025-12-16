@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cracked Digital | Central India Tech Collective</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Manrope:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ide: {
+                            bg: '#0d0d0d',
+                            sidebar: '#000000',
+                            activity: '#181818',
+                            tab: '#0d0d0d',
+                            border: '#333333',
+                            accent: '#00f3ff', 
+                            text: '#cccccc',
+                            sel: '#004052',
+                        },
+                        neon: {
+                            DEFAULT: '#00f3ff', 
+                            glow: 'rgba(0, 243, 255, 0.6)',
+                        }
+                    },
+                    fontFamily: {
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                        sans: ['Manrope', 'sans-serif'],
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'fade-in': 'fadeIn 0.3s ease-out',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0', transform: 'translateY(5px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #050505;
+            color: #d4d4d4;
+            overflow: hidden; 
+            height: 100vh;
+            width: 100vw;
+        }
+
+        /* --- Common Styles --- */
+        ::-webkit-scrollbar { width: 10px; height: 10px; }
+        ::-webkit-scrollbar-track { background: #000000; border-left: 1px solid #333; }
+        ::-webkit-scrollbar-thumb { background: #424242; border: 2px solid #000000; }
+        ::-webkit-scrollbar-thumb:hover { background: #00f3ff; }
+
+        /* --- IDE Specific Styles --- */
+        .token-keyword { color: #ff79c6; font-weight: bold; }
+        .token-string { color: #f1fa8c; }
+        .token-comment { color: #6272a4; font-style: italic; }
+        .token-function { color: #50fa7b; }
+        .token-number { color: #bd93f9; }
+        .token-tag { color: #8be9fd; }
+        .token-class { color: #8be9fd; font-style: italic;}
+
+        .line-number { color: #444; text-align: right; padding-right: 1.5rem; user-select: none; cursor: pointer; font-size: 0.85em; }
+        .line-number:hover { color: #fff; }
+        
+        /* Dynamic Tab Styles */
+        .tab-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 16px;
+            cursor: pointer;
+            min-width: 120px;
+            font-size: 0.75rem;
+            user-select: none;
+            border-right: 1px solid #222;
+        }
+        .tab-item.active {
+            background-color: #0d0d0d;
+            border-top: 2px solid #00f3ff;
+            color: white;
+            font-weight: 500;
+        }
+        .tab-item.inactive {
+            background-color: #1e1e1e;
+            color: #888;
+        }
+        .tab-close {
+            margin-left: auto;
+            border-radius: 4px;
+            padding: 2px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .tab-item:hover .tab-close { opacity: 1; }
+        .tab-close:hover { background-color: #333; color: white; }
+
+        /* Executable Button Style */
+        .exec-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            background: #1e1e1e;
+            border: 1px solid #333;
+            color: #50fa7b;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            user-select: none;
+            margin: 0 4px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .exec-btn:hover {
+            background: #2a2a2a;
+            border-color: #50fa7b;
+            box-shadow: 0 0 8px rgba(80, 250, 123, 0.2);
+        }
+        .exec-btn:active { transform: translateY(1px); }
+
+        /* Social Icon Buttons */
+        .social-exec-btn {
+            width: 32px;
+            height: 32px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #1e1e1e;
+            border: 1px solid #333;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .social-exec-btn:hover { border-color: #00f3ff; color: #00f3ff; }
+
+        /* Graphical Markdown Styles in IDE */
+        .md-preview h1 { font-size: 2.2rem; font-weight: 800; margin-bottom: 1.5rem; color: #fff; border-bottom: 1px solid #333; padding-bottom: 1rem; }
+        .md-preview h2 { font-size: 1.4rem; font-weight: 700; margin-top: 2.5rem; margin-bottom: 1rem; color: #00f3ff; display: flex; align-items: center; gap: 8px; }
+        .md-preview ul { list-style: none; padding-left: 0; margin-bottom: 1.5rem; }
+        .md-preview li { position: relative; padding-left: 1.2rem; margin-bottom: 0.5rem; color: #ccc; }
+        .md-preview li::before { content: '>'; color: #00f3ff; position: absolute; left: 0; font-weight: bold; }
+        
+        .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1rem; margin: 2rem 0; }
+        .stat-card { background: #111; border: 1px solid #333; padding: 1.2rem; border-radius: 6px; text-align: center; }
+        .stat-card:hover { border-color: #00f3ff; background: #161616; }
+        .stat-num { font-size: 1.8rem; font-weight: bold; color: #fff; display: block; }
+        .stat-label { font-size: 0.75rem; color: #888; text-transform: uppercase; letter-spacing: 1px; margin-top: 4px; display: block; }
+
+        /* New FAQ Styles */
+        .faq-item {
+            border: 1px solid #333;
+            background: #111;
+            margin-bottom: 8px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+        .faq-question {
+            padding: 12px 16px;
+            font-weight: 600;
+            color: #e0e0e0;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .faq-item:hover {
+            border-color: #00f3ff;
+            box-shadow: 0 0 10px rgba(0, 243, 255, 0.1);
+        }
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease, padding 0.3s ease;
+            background: #0a0a0a;
+            color: #aaa;
+            font-size: 0.9em;
+        }
+        .faq-item.active .faq-answer {
+            max-height: 200px; /* Arbitrary large height */
+            padding: 12px 16px;
+            border-top: 1px solid #333;
+        }
+        .faq-item.active .faq-question {
+            color: #00f3ff;
+        }
+
+        /* Event Log Styles */
+        .event-entry { border-left: 2px solid #333; padding-left: 1rem; margin-bottom: 2rem; }
+        .event-entry.upcoming { border-color: #00f3ff; }
+        .event-entry.past { border-color: #666; }
+        .event-header { display: flex; align-items: baseline; gap: 0.5rem; margin-bottom: 0.5rem; }
+        .event-title { color: white; font-weight: bold; font-size: 1.1em; }
+        .event-desc { color: #aaa; margin-bottom: 0.5rem; line-height: 1.5; font-size: 0.9em; }
+        .event-meta { display: flex; gap: 1rem; font-size: 0.8em; color: #666; margin-bottom: 0.5rem; }
+        
+        .photo-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; padding-top: 8px; }
+        .photo-thumb { width: 80px; height: 50px; background-color: #222; border: 1px solid #444; cursor: pointer; border-radius: 4px; transition: border-color 0.2s; background-size: cover; background-position: center; }
+        .photo-thumb:hover { border-color: #00f3ff; }
+
+        /* Team Avatar in Code */
+        .team-row { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+        .code-avatar { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; cursor: pointer; border: 1px solid #444; }
+        .code-avatar:hover { border-color: #00f3ff; transform: scale(1.1); }
+
+        /* Modals */
+        .custom-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(5px); z-index: 200; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
+        .custom-modal.open { opacity: 1; pointer-events: auto; }
+        .modal-content { background: #111; border: 1px solid #333; padding: 24px; border-radius: 8px; position: relative; max-width: 90%; width: 400px; box-shadow: 0 0 30px rgba(0,0,0,0.8); transform: translateY(20px); transition: transform 0.3s; }
+        .custom-modal.open .modal-content { transform: translateY(0); }
+        .modal-close-btn { position: absolute; top: 12px; right: 12px; color: #666; cursor: pointer; }
+        .modal-close-btn:hover { color: #fff; }
+
+        /* Gallery Modal specific */
+        .gallery-content { max-width: 800px; width: 90%; max-height: 80vh; overflow-y: auto; background: #111; border: 1px solid #333; padding: 20px; border-radius: 8px; }
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+        .gallery-img { width: 100%; height: 150px; background: #222; object-fit: cover; border-radius: 4px; border: 1px solid #333; }
+
+        /* Terminal Overlay Structure */
+        #terminal-wrapper {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            z-index: 50; /* Above everything in editor */
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.5);
+        }
+        
+        /* Terminal Resizer */
+        .resizer { height: 4px; background: #333; cursor: row-resize; width: 100%; transition: background 0.2s; }
+        .resizer:hover { background: #00f3ff; }
+        
+        /* GUI Styles */
+        .gui-bg {
+            background: linear-gradient(-45deg, #020202, #0a0f14, #001219, #050505);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+        }
+        @keyframes gradientBG { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        .glass-card { background: rgba(10, 10, 10, 0.8); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .glass-card:hover { border-color: #00f3ff; }
+        .input-dark { background: rgba(255,255,255,0.03); border: 1px solid #333; color: white; padding: 0.75rem; width: 100%; border-radius: 0.5rem; transition: all 0.3s; }
+        .input-dark:focus { outline: none; border-color: #00f3ff; background: rgba(0, 243, 255, 0.02); }
+
+        /* Empty State */
+        .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; color: #444; text-align: center; }
+        .key-shortcut { background: #222; padding: 2px 6px; border-radius: 4px; color: #888; font-size: 0.8em; margin-left: 8px; }
+    </style>
+</head>
+<body class="font-sans antialiased text-gray-300">
+
+    <!-- 0. MODE SELECTION MODAL -->
+    <div id="intro-modal" class="fixed inset-0 z-[100] bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-[#0a0a0a] border border-[#333] rounded-xl shadow-2xl max-w-2xl w-full p-8 text-center relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-blue-500 via-cyan-400 to-green-500"></div>
+            <h1 class="text-4xl font-bold text-white mb-2 font-sans tracking-tight">Welcome to <span class="text-neon">Cracked Digital</span></h1>
+            <p class="text-gray-400 mb-10 text-lg">Forging a Silicon Valley-caliber Ecosystem in Central India</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <button onclick="switchMode('gui')" class="group p-6 rounded-lg border border-[#333] hover:border-neon hover:bg-[#111] transition-all duration-300 text-left relative overflow-hidden">
+                    <div class="absolute inset-0 bg-neon/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    <div class="flex items-center justify-between mb-4">
+                        <i data-lucide="layout" class="w-8 h-8 text-gray-400 group-hover:text-neon"></i>
+                        <span class="text-xs font-bold bg-neon text-black px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity">VISUAL</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-2">GUI Experience</h3>
+                    <p class="text-sm text-gray-500 group-hover:text-gray-400">Visitor-friendly. Visuals, stats, and clear information.</p>
+                </button>
+                <button onclick="switchMode('ide')" class="group p-6 rounded-lg border border-[#333] hover:border-green-400 hover:bg-[#111] transition-all duration-300 text-left relative overflow-hidden">
+                    <div class="absolute inset-0 bg-green-500/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    <div class="flex items-center justify-between mb-4">
+                        <i data-lucide="terminal-square" class="w-8 h-8 text-gray-400 group-hover:text-green-400"></i>
+                        <span class="text-xs font-bold bg-green-400 text-black px-2 py-1 rounded opacity-0 group-hover:opacity-100 transition-opacity">DEV MODE</span>
+                    </div>
+                    <h3 class="text-xl font-bold text-white mb-2">Code Experience</h3>
+                    <p class="text-sm text-gray-500 group-hover:text-gray-400">High-contrast IDE. Executable docs, interactive terminal.</p>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 1. GUI INTERFACE -->
+    <div id="gui-interface" class="hidden w-full h-full gui-bg overflow-y-auto scroll-smooth">
+        <nav class="fixed w-full z-50 top-0 left-0 border-b border-white/5 bg-black/90 backdrop-blur-md">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between h-20">
+                    <div class="flex items-center gap-2">
+                        <i data-lucide="cpu" class="w-6 h-6 text-neon"></i>
+                        <span class="font-sans font-bold text-xl text-white">Cracked<span class="text-neon">.Digital</span></span>
+                    </div>
+                    <div class="hidden md:flex items-center gap-6">
+                        <a href="#gui-about" class="text-sm text-gray-300 hover:text-white">About</a>
+                        <a href="#gui-events" class="text-sm text-gray-300 hover:text-white">Events</a>
+                        <a href="#gui-hire" class="text-sm text-gray-300 hover:text-white">Hire</a>
+                        <button onclick="switchMode('ide')" class="flex items-center gap-2 px-4 py-2 border border-neon/50 rounded-full text-neon hover:bg-neon hover:text-black transition-all text-xs font-bold uppercase tracking-wider">
+                            <i data-lucide="code-2" class="w-4 h-4"></i> Dev Mode
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <section class="min-h-screen flex items-center justify-center pt-20 relative">
+            <div class="max-w-7xl mx-auto px-4 text-center">
+                <div class="inline-flex items-center px-3 py-1 mb-6 rounded-full bg-white/5 border border-white/10">
+                    <span class="w-2 h-2 rounded-full bg-neon animate-pulse mr-2"></span>
+                    <span class="text-xs text-gray-300">System Online: Central India</span>
+                </div>
+                <h1 class="text-5xl md:text-8xl font-extrabold tracking-tight mb-6 text-white">
+                    Welcome <span class="text-neon">{Hackers}</span> to<br>CRACKED
+                </h1>
+                <p class="max-w-2xl mx-auto text-xl text-gray-400 mb-10">
+                    Democratizing top-tier technical education. We are bringing the culture of major tech hubs to the heart of India.
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <a href="#gui-events" class="px-8 py-4 bg-neon text-black font-bold rounded-lg hover:bg-white transition-all shadow-[0_0_20px_rgba(0,243,255,0.3)]">Join Community</a>
+                    <a href="#gui-hire" class="px-8 py-4 border border-white/10 text-white font-bold rounded-lg hover:bg-white/5 transition-all">Hire Talent</a>
+                </div>
+            </div>
+        </section>
+
+        <!-- About / Team / Testimonials -->
+        <section id="gui-about" class="py-24 bg-black/50">
+            <div class="max-w-7xl mx-auto px-4">
+                <div class="text-center max-w-3xl mx-auto mb-20">
+                    <h2 class="text-3xl font-bold text-white mb-6">Our Mission</h2>
+                    <p class="text-gray-400 text-lg leading-relaxed">
+                        Cracked Digital is dedicated to bridging the gap between Central India and the global tech stage. We provide the mentorship, resources, and collaborative environment needed to forge world-class developers.
+                    </p>
+                </div>
+                <!-- Team in GUI -->
+                <h3 class="text-2xl font-bold text-white mb-8 text-center">The Core Team</h3>
+                <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-20">
+                    <div class="glass-card p-4 text-center rounded-lg cursor-pointer hover:border-neon transition-colors" onclick="openTeamModal('https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=600&h=600&fit=crop', 'Daksh Kitukale')"><img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop" class="w-16 h-16 rounded-full mx-auto mb-2 border border-white/20"><div class="font-bold text-white text-sm">Daksh K.</div></div>
+                    <div class="glass-card p-4 text-center rounded-lg cursor-pointer hover:border-neon transition-colors" onclick="openTeamModal('https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=600&h=600&fit=crop', 'Dhiraj Choudhary')"><img src="https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=100&h=100&fit=crop" class="w-16 h-16 rounded-full mx-auto mb-2 border border-white/20"><div class="font-bold text-white text-sm">Dhiraj C.</div></div>
+                    <div class="glass-card p-4 text-center rounded-lg cursor-pointer hover:border-neon transition-colors" onclick="openTeamModal('https://images.unsplash.com/photo-1599566150163-29194dcaad36?w=600&h=600&fit=crop', 'Deepansh Jain')"><img src="https://images.unsplash.com/photo-1599566150163-29194dcaad36?w=100&h=100&fit=crop" class="w-16 h-16 rounded-full mx-auto mb-2 border border-white/20"><div class="font-bold text-white text-sm">Deepansh J.</div></div>
+                    <div class="glass-card p-4 text-center rounded-lg cursor-pointer hover:border-neon transition-colors" onclick="openTeamModal('https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=600&h=600&fit=crop', 'Mukund Solanki')"><img src="https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=100&h=100&fit=crop" class="w-16 h-16 rounded-full mx-auto mb-2 border border-white/20"><div class="font-bold text-white text-sm">Mukund S.</div></div>
+                    <div class="glass-card p-4 text-center rounded-lg cursor-pointer hover:border-neon transition-colors" onclick="openTeamModal('https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=600&h=600&fit=crop', 'Pratham Yadav')"><img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop" class="w-16 h-16 rounded-full mx-auto mb-2 border border-white/20"><div class="font-bold text-white text-sm">Pratham Y.</div></div>
+                    <div class="glass-card p-4 text-center rounded-lg cursor-pointer hover:border-neon transition-colors" onclick="openTeamModal('https://images.unsplash.com/photo-1633332755192-727a05c4013d?w=600&h=600&fit=crop', 'Gyaneshwar C.')"><img src="https://images.unsplash.com/photo-1633332755192-727a05c4013d?w=100&h=100&fit=crop" class="w-16 h-16 rounded-full mx-auto mb-2 border border-white/20"><div class="font-bold text-white text-sm">Gyaneshwar C.</div></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Events -->
+        <section id="gui-events" class="py-24 bg-zinc-900/30">
+            <div class="max-w-7xl mx-auto px-4">
+                <div class="text-center mb-16">
+                    <h2 class="text-3xl font-bold text-white mb-4">Upcoming Events</h2>
+                    <p class="text-gray-400 max-w-2xl mx-auto">Join our upcoming community events and level up your skills with hands-on workshops, hackathons, and networking opportunities.</p>
+                </div>
+
+                <!-- Upcoming Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-20">
+                    <!-- Event 1: Hackathon -->
+                    <div class="glass-card p-8 rounded-2xl border-l-4 border-l-neon relative overflow-hidden group hover:border-white transition-colors flex flex-col">
+                        <div class="absolute top-0 right-0 p-4 opacity-10"><i data-lucide="timer" class="w-32 h-32"></i></div>
+                        <div class="flex items-center gap-2 text-neon font-bold uppercase tracking-widest text-sm mb-2">
+                            <i data-lucide="calendar" class="w-4 h-4"></i> 16th November
+                        </div>
+                        <h3 class="text-3xl font-bold text-white mb-4">⏱️ 8-Hour Hackathon</h3>
+                        <div class="mb-6 flex-grow">
+                            <p class="text-gray-300 leading-relaxed mb-4">
+                                Get ready for a marathon of creativity and problem-solving! Build projects in real-time, work with a team or solo, and win exciting prizes.
+                            </p>
+                            <div class="grid grid-cols-2 gap-y-2 text-sm text-gray-400 font-mono">
+                                <span class="flex items-center gap-2"><i data-lucide="map-pin" class="w-4 h-4 text-neon"></i> Indore Node</span>
+                                <span class="flex items-center gap-2"><i data-lucide="users" class="w-4 h-4 text-neon"></i> Team/Solo</span>
+                            </div>
+                        </div>
+                        <a href="https://www.youtube.com" target="_blank" class="inline-block px-6 py-3 bg-neon text-black font-bold rounded hover:bg-white transition-colors w-full text-center">Register Now</a>
+                    </div>
+
+                    <!-- Event 2: IoT Workshop -->
+                    <div class="glass-card p-8 rounded-2xl border-l-4 border-l-purple-500 relative overflow-hidden group hover:border-white transition-colors flex flex-col">
+                        <div class="absolute top-0 right-0 p-4 opacity-10"><i data-lucide="cpu" class="w-32 h-32"></i></div>
+                        <div class="flex items-center gap-2 text-purple-400 font-bold uppercase tracking-widest text-sm mb-2">
+                            <i data-lucide="calendar" class="w-4 h-4"></i> November (TBA)
+                        </div>
+                        <h3 class="text-3xl font-bold text-white mb-4">🛠️ IoT + Hacking Workshop</h3>
+                        <div class="mb-6 flex-grow">
+                            <p class="text-gray-300 leading-relaxed mb-4">
+                                Explore the intersection of IoT and cybersecurity in this hands-on workshop. Learn IoT fundamentals and ethical hacking for connected devices.
+                            </p>
+                            <div class="grid grid-cols-2 gap-y-2 text-sm text-gray-400 font-mono">
+                                <span class="flex items-center gap-2"><i data-lucide="shield" class="w-4 h-4 text-purple-500"></i> Ethical Hacking</span>
+                                <span class="flex items-center gap-2"><i data-lucide="zap" class="w-4 h-4 text-purple-500"></i> Live Demos</span>
+                            </div>
+                        </div>
+                        <button class="inline-block px-6 py-3 border border-purple-500 text-purple-400 font-bold rounded cursor-not-allowed opacity-75 w-full text-center">Registration Opening Soon</button>
+                    </div>
+                </div>
+
+                <!-- Past Events -->
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl font-bold text-white mb-4">Past Events</h2>
+                    <p class="text-gray-400">Relive the amazing moments from our previous events.</p>
+                </div>
+
+                <div class="space-y-12">
+                    <!-- Past Event 1: LinkedIn -->
+                    <div class="glass-card p-8 rounded-2xl border border-white/5 hover:border-white/20 transition-all flex flex-col md:flex-row gap-8">
+                        <div class="md:w-1/3 flex-shrink-0">
+                            <div class="h-64 rounded-xl bg-cover bg-center border border-white/10 shadow-lg relative overflow-hidden group" style="background-image: url('https://images.unsplash.com/photo-1556761175-5973dc0f32e7?w=600&h=400&fit=crop');">
+                                <div class="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer" onclick="openGallery('linkedin')">
+                                    <span class="text-white font-bold flex items-center gap-2"><i data-lucide="images" class="w-5 h-5"></i> View Gallery</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="md:w-2/3 flex flex-col justify-center">
+                            <div class="flex flex-wrap items-center gap-3 mb-4">
+                                <span class="px-3 py-1 bg-blue-500/10 text-blue-400 border border-blue-500/20 rounded-full text-xs font-bold uppercase">Workshop</span>
+                                <span class="text-gray-500 text-sm font-mono"><i data-lucide="calendar" class="w-3 h-3 inline mr-1"></i> 27th Sept 2025</span>
+                            </div>
+                            <h3 class="text-2xl font-bold text-white mb-4">LinkedIn Profile Building Workshop</h3>
+                            <p class="text-gray-300 leading-relaxed mb-6">
+                                Interactive session on creating compelling LinkedIn profiles. We covered profile optimization, branding, and networking strategies.
+                            </p>
+                            <!-- Preview Line -->
+                            <div class="border-t border-white/10 pt-4">
+                                <p class="text-xs text-neon uppercase tracking-widest mb-3">Event Gallery</p>
+                                <div class="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
+                                    <img src="https://images.unsplash.com/photo-1557804506-669a67965ba0?w=200&h=150&fit=crop" class="w-24 h-16 object-cover rounded cursor-pointer border border-white/10 hover:border-neon transition-all" onclick="openGallery('linkedin')">
+                                    <img src="https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=200&h=150&fit=crop" class="w-24 h-16 object-cover rounded cursor-pointer border border-white/10 hover:border-neon transition-all" onclick="openGallery('linkedin')">
+                                    <img src="https://images.unsplash.com/photo-1542744173-8e7e53415bb0?w=200&h=150&fit=crop" class="w-24 h-16 object-cover rounded cursor-pointer border border-white/10 hover:border-neon transition-all" onclick="openGallery('linkedin')">
+                                    <div class="w-24 h-16 rounded bg-white/5 border border-white/10 flex items-center justify-center text-xs text-gray-400 cursor-pointer hover:bg-white/10 hover:text-white transition-all" onclick="openGallery('linkedin')">
+                                        +5 More
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Past Event 2: Open Source -->
+                    <div class="glass-card p-8 rounded-2xl border border-white/5 hover:border-white/20 transition-all flex flex-col md:flex-row gap-8">
+                        <div class="md:w-1/3 flex-shrink-0">
+                            <div class="h-64 rounded-xl bg-cover bg-center border border-white/10 shadow-lg relative overflow-hidden group" style="background-image: url('https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=600&h=400&fit=crop');">
+                                <div class="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer" onclick="openGallery('opensource')">
+                                    <span class="text-white font-bold flex items-center gap-2"><i data-lucide="images" class="w-5 h-5"></i> View Gallery</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="md:w-2/3 flex flex-col justify-center">
+                            <div class="flex flex-wrap items-center gap-3 mb-4">
+                                <span class="px-3 py-1 bg-green-500/10 text-green-400 border border-green-500/20 rounded-full text-xs font-bold uppercase">Workshop</span>
+                                <span class="text-gray-500 text-sm font-mono"><i data-lucide="calendar" class="w-3 h-3 inline mr-1"></i> 4th Oct 2025</span>
+                            </div>
+                            <h3 class="text-2xl font-bold text-white mb-4">Zero to Hero: Open Source Workshop</h3>
+                            <p class="text-gray-300 leading-relaxed mb-6">
+                                Hands-on workshop guiding beginners through their first open-source contributions. Covered Git, GitHub fundamentals, and making the first PR.
+                            </p>
+                            <!-- Preview Line -->
+                            <div class="border-t border-white/10 pt-4">
+                                <p class="text-xs text-neon uppercase tracking-widest mb-3">Event Gallery</p>
+                                <div class="flex gap-3 overflow-x-auto pb-2 scrollbar-hide">
+                                    <img src="https://images.unsplash.com/photo-1531482615713-2afd69097998?w=200&h=150&fit=crop" class="w-24 h-16 object-cover rounded cursor-pointer border border-white/10 hover:border-neon transition-all" onclick="openGallery('opensource')">
+                                    <img src="https://images.unsplash.com/photo-1504384308090-c54be830a996?w=200&h=150&fit=crop" class="w-24 h-16 object-cover rounded cursor-pointer border border-white/10 hover:border-neon transition-all" onclick="openGallery('opensource')">
+                                    <div class="w-24 h-16 rounded bg-white/5 border border-white/10 flex items-center justify-center text-xs text-gray-400 cursor-pointer hover:bg-white/10 hover:text-white transition-all" onclick="openGallery('opensource')">
+                                        +8 More
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Hire From Us -->
+        <section id="gui-hire" class="py-24 relative overflow-hidden bg-[#0a0a0a] border-t border-white/5">
+            <div class="max-w-7xl mx-auto px-4 relative z-10">
+                <div class="flex flex-col md:flex-row items-center gap-12">
+                    <div class="md:w-1/2">
+                        <div class="inline-block px-3 py-1 mb-4 bg-neon/10 text-neon rounded border border-neon/20 text-xs font-bold uppercase">For Employers</div>
+                        <h2 class="text-4xl font-bold text-white mb-6">Hire Top-Tier Talent</h2>
+                        <p class="text-lg text-gray-300 mb-8">Access pre-vetted engineers who are hyperlocal but perform at global standards. Talent above your expectations, below your budget.</p>
+                        <button onclick="openHiringModal()" class="inline-block px-8 py-3 bg-white text-black font-bold rounded hover:bg-gray-200 transition-colors">Start Hiring</button>
+                    </div>
+                    <div class="md:w-1/2 grid grid-cols-2 gap-4">
+                        <div class="glass-card p-6 rounded-xl border-l-4 border-l-neon"><div class="text-2xl font-bold text-white">Full Stack</div><div class="text-sm text-gray-400">React, Node, Next.js</div></div>
+                        <div class="glass-card p-6 rounded-xl border-l-4 border-l-purple-500"><div class="text-2xl font-bold text-white">System</div><div class="text-sm text-gray-400">C++, Rust, Go</div></div>
+                        <div class="glass-card p-6 rounded-xl border-l-4 border-l-green-500"><div class="text-2xl font-bold text-white">Cloud</div><div class="text-sm text-gray-400">AWS, Docker, K8s</div></div>
+                        <div class="glass-card p-6 rounded-xl border-l-4 border-l-pink-500"><div class="text-2xl font-bold text-white">AI/ML</div><div class="text-sm text-gray-400">Python, PyTorch</div></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="border-t border-white/10 py-12 bg-black text-center md:text-left">
+            <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-6">
+                <div><div class="font-bold text-white text-lg">CRACKED<span class="text-neon">.DIGITAL</span></div><div class="text-gray-500 text-sm mt-1">Made with ❤️ by the cracked community</div></div>
+                <div class="flex gap-6"><a href="#" class="text-gray-500 hover:text-white"><i data-lucide="instagram" class="w-5 h-5"></i></a><a href="#" class="text-gray-500 hover:text-white"><i data-lucide="linkedin" class="w-5 h-5"></i></a><a href="#" class="text-gray-500 hover:text-white"><i data-lucide="github" class="w-5 h-5"></i></a></div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- 2. IDE INTERFACE (High Contrast) -->
+    <div id="ide-interface" class="hidden flex-col h-screen text-sm font-mono bg-ide-bg">
+        <div class="h-9 bg-ide-activity flex items-center justify-between px-3 border-b border-ide-border select-none flex-shrink-0">
+            <div class="flex items-center gap-3 text-xs text-gray-400"><i data-lucide="menu" class="w-4 h-4"></i><span class="hidden md:inline hover:text-white cursor-pointer">File</span><span class="hidden md:inline hover:text-white cursor-pointer">Edit</span><span class="hidden md:inline hover:text-white cursor-pointer">View</span><span class="hidden md:inline hover:text-white cursor-pointer">Go</span><span class="hidden md:inline hover:text-white cursor-pointer">Run</span></div>
+            <div class="text-xs text-gray-500 font-bold flex items-center gap-2"><span>Cracked Digital VS Code</span></div>
+            <div class="flex items-center gap-3"><button onclick="switchMode('gui')" class="text-xs bg-ide-accent text-black px-3 py-1 rounded-sm font-bold hover:bg-white transition-colors">GO TO GUI</button><div class="flex gap-2"><div class="w-3 h-3 rounded-full bg-[#ff5f56]"></div><div class="w-3 h-3 rounded-full bg-[#ffbd2e]"></div><div class="w-3 h-3 rounded-full bg-[#27c93f]"></div></div></div>
+        </div>
+
+        <div class="flex-1 flex overflow-hidden">
+            <!-- Activity Bar -->
+            <div class="w-12 bg-ide-activity flex flex-col items-center py-4 gap-6 border-r border-ide-border z-10 flex-shrink-0">
+                <div class="w-full border-l-2 border-ide-accent py-2 flex justify-center">
+                    <i data-lucide="copy" class="w-6 h-6 text-white"></i>
+                </div>
+                <i data-lucide="search" class="w-6 h-6 text-gray-600 hover:text-gray-400 cursor-pointer"></i>
+                <i data-lucide="git-branch" class="w-6 h-6 text-gray-600 hover:text-gray-400 cursor-pointer"></i>
+                <div class="mt-auto"><i data-lucide="settings" class="w-6 h-6 text-gray-600 hover:text-gray-400 cursor-pointer"></i></div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="w-64 bg-ide-sidebar flex flex-col border-r border-ide-border hidden md:flex flex-shrink-0">
+                <div class="h-9 px-4 flex items-center text-xs font-bold text-gray-400 uppercase tracking-wider">Explorer</div>
+                <div class="px-0 py-1 flex flex-col gap-0.5">
+                     <div class="px-4 py-1 text-xs font-bold text-gray-500 flex items-center gap-1"><i data-lucide="chevron-down" class="w-3 h-3"></i> CRACKED-DIGITAL</div>
+                     <div onclick="openFile('readme')" class="flex items-center gap-2 text-ide-text cursor-pointer hover:bg-ide-activity px-4 py-1 group file-item border-l-2 border-transparent" id="file-readme"><i data-lucide="info" class="w-4 h-4 text-blue-400"></i><span>README.md</span></div>
+                     <div onclick="openFile('hiring')" class="flex items-center gap-2 text-ide-text cursor-pointer hover:bg-ide-activity px-4 py-1 group file-item border-l-2 border-transparent" id="file-hiring"><i data-lucide="file-text" class="w-4 h-4 text-green-400"></i><span>hiring.md</span></div>
+                     <div onclick="openFile('jointheteam')" class="flex items-center gap-2 text-ide-text cursor-pointer hover:bg-ide-activity px-4 py-1 group file-item border-l-2 border-transparent" id="file-jointheteam"><i data-lucide="file-code" class="w-4 h-4 text-purple-400"></i><span>joinTheTeam.js</span></div>
+                     <div onclick="openFile('team')" class="flex items-center gap-2 text-ide-text cursor-pointer hover:bg-ide-activity px-4 py-1 group file-item border-l-2 border-transparent" id="file-team"><i data-lucide="file-json" class="w-4 h-4 text-yellow-400"></i><span>team.json</span></div>
+                     <div onclick="openFile('events')" class="flex items-center gap-2 text-ide-text cursor-pointer hover:bg-ide-activity px-4 py-1 group file-item border-l-2 border-transparent" id="file-events"><i data-lucide="file-clock" class="w-4 h-4 text-gray-400"></i><span>events.log</span></div>
+                     <div onclick="openFile('contact')" class="flex items-center gap-2 text-ide-text cursor-pointer hover:bg-ide-activity px-4 py-1 group file-item border-l-2 border-transparent" id="file-contact"><i data-lucide="file-code-2" class="w-4 h-4 text-orange-400"></i><span>contact.html</span></div>
+                </div>
+            </div>
+
+            <!-- Main Editor -->
+            <div class="flex-1 flex flex-col min-w-0 bg-ide-bg relative" id="ide-main-content">
+                <div id="tabs-container" class="h-9 flex bg-ide-tab overflow-x-auto hide-scrollbar border-b border-ide-border flex-shrink-0">
+                    <!-- Tabs Injected via JS -->
+                </div>
+
+                <div class="flex-1 overflow-auto relative p-0" id="editor-container">
+                    
+                    <!-- Empty State -->
+                    <div id="empty-state" class="empty-state hidden">
+                        <i data-lucide="command" class="w-16 h-16 text-gray-700 mb-4"></i>
+                        <h2 class="text-xl font-bold text-gray-500 mb-2">No File Open</h2>
+                        <div class="mt-8 grid gap-2 text-left">
+                            <div class="text-xs text-gray-600">Show All Commands <span class="key-shortcut">Ctrl+Shift+P</span></div>
+                        </div>
+                    </div>
+
+                    <!-- 1. README.md -->
+                    <div id="view-readme" class="hidden p-8 max-w-4xl mx-auto md-preview animate-fade-in file-view pb-64">
+                        <h1 class="flex items-center gap-3"><i data-lucide="cpu" class="w-10 h-10 text-neon"></i> CRACKED DIGITAL</h1>
+                        <p class="text-xl text-gray-300">Forging a Silicon Valley-caliber ecosystem in the heart of India.</p>
+                        
+                        <div class="flex gap-4 my-6">
+                            <button class="social-exec-btn" onclick="runSocial('whatsapp')"><i data-lucide="message-circle" class="w-5 h-5"></i></button>
+                            <button class="social-exec-btn" onclick="runSocial('linkedin')"><i data-lucide="linkedin" class="w-5 h-5"></i></button>
+                            <button class="social-exec-btn" onclick="runSocial('email')"><i data-lucide="mail" class="w-5 h-5"></i></button>
+                            <button class="social-exec-btn" onclick="runSocial('instagram')"><i data-lucide="instagram" class="w-5 h-5"></i></button>
+                        </div>
+
+                        <h2>> Why Choose CRACKED? <button class="exec-btn" onclick="exec('cat mission.txt')">▷ Run Info</button></h2>
+                        <ul>
+                            <li><strong>Elite Resources:</strong> Comprehensive tutorials matching global standards.</li>
+                            <li><strong>Expert Community:</strong> Mentorship from industry veterans.</li>
+                            <li><strong>Real Growth:</strong> From Hello World to System Architect.</li>
+                        </ul>
+
+                        <h2>> FAQ <button class="exec-btn" onclick="exec('grep -r \"FAQ\" .')">▷ Scan</button></h2>
+                        <div class="space-y-2">
+                            <div class="faq-item" onclick="toggleFAQ(this)">
+                                <div class="faq-question"><span>What is CRACKED?</span><i data-lucide="chevron-down" class="w-4 h-4 transition-transform"></i></div>
+                                <div class="faq-answer">The ultimate destination for technical knowledge, community support, and professional growth in Central India.</div>
+                            </div>
+                            <div class="faq-item" onclick="toggleFAQ(this)">
+                                <div class="faq-question"><span>Who can join?</span><i data-lucide="chevron-down" class="w-4 h-4 transition-transform"></i></div>
+                                <div class="faq-answer">Anyone with a passion for technology, from students to professionals.</div>
+                            </div>
+                             <div class="faq-item" onclick="toggleFAQ(this)">
+                                <div class="faq-question"><span>Is it free?</span><i data-lucide="chevron-down" class="w-4 h-4 transition-transform"></i></div>
+                                <div class="faq-answer">Yes, our core community and resources are completely free to access.</div>
+                            </div>
+                        </div>
+                        <br><br><br> <!-- Extra padding for scroll -->
+                    </div>
+
+                    <!-- 2. hiring.md -->
+                    <div id="view-hiring" class="hidden p-8 max-w-4xl mx-auto md-preview animate-fade-in file-view pb-64">
+                        <h1 class="text-green-400"># HIRING TALENT</h1>
+                        <p class="text-lg">Talent above your expectations, below your budget.</p>
+                        <div class="my-8 p-6 border border-neon/30 bg-neon/5 rounded-lg">
+                            <h2 class="!mt-0 !text-xl !mb-4 !text-white flex justify-between">For Employers <button class="exec-btn" onclick="openHiringModal()">▷ Start Hiring</button></h2>
+                            <ul class="list-disc pl-5 mb-4 text-gray-400">
+                                <li><strong>Pre-Vetted Engineers:</strong> Only the best make the cut.</li>
+                                <li><strong>Hyper-Local Advantage:</strong> Elite talent, competitive rates.</li>
+                                <li><strong>Culture Fit:</strong> Devs who communicate as well as they code.</li>
+                                <li><strong>Rapid Onboarding:</strong> Get started in days, not months.</li>
+                            </ul>
+                            <div class="mt-6 border-t border-gray-800 pt-4">
+                                <h3 class="!text-white !mb-2">Tech Stacks</h3>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="px-2 py-1 bg-black border border-gray-700 rounded text-xs text-blue-300">React</span>
+                                    <span class="px-2 py-1 bg-black border border-gray-700 rounded text-xs text-yellow-300">Node.js</span>
+                                    <span class="px-2 py-1 bg-black border border-gray-700 rounded text-xs text-green-300">Python</span>
+                                    <span class="px-2 py-1 bg-black border border-gray-700 rounded text-xs text-purple-300">Go</span>
+                                    <span class="px-2 py-1 bg-black border border-gray-700 rounded text-xs text-orange-300">Rust</span>
+                                </div>
+                            </div>
+                        </div>
+                        <br><br><br>
+                    </div>
+
+                    <!-- 3. joinTheTeam.js (Renamed from Manifesto.tsx) -->
+                    <div id="view-jointheteam" class="hidden flex h-full pt-4 file-view">
+                        <div class="w-12 text-gray-600 text-right pr-3 select-none border-r border-ide-border/30 h-full"><div class="line-number">1</div><div class="line-number">2</div><div class="line-number">3</div><div class="line-number">4</div><div class="line-number">5</div><div class="line-number">6</div><div class="line-number">7</div><div class="line-number">8</div><div class="line-number">9</div><div class="line-number">10</div><div class="line-number">11</div><div class="line-number">12</div><div class="line-number">13</div><div class="line-number">14</div><div class="line-number">15</div><div class="line-number">16</div><div class="line-number">17</div><div class="line-number">18</div><div class="line-number">19</div><div class="line-number">20</div><div class="line-number">21</div><div class="line-number">22</div><div class="line-number">23</div><div class="line-number">24</div></div>
+                        <div class="flex-1 pl-4 overflow-auto pb-64">
+                            <div><span class="token-keyword">import</span> React <span class="token-keyword">from</span> <span class="token-string">'react'</span>;</div>
+                            <div><span class="token-keyword">import</span> { <span class="token-class">Mission</span>, <span class="token-class">Values</span> } <span class="token-keyword">from</span> <span class="token-string">'@cracked/core'</span>;</div>
+                            <br>
+                            <div><span class="token-comment">/**</span></div>
+                            <div><span class="token-comment"> * Join the revolution. We are building the future of tech in India.</span></div>
+                            <div><span class="token-comment"> * @returns {JSX.Element} The team application component</span></div>
+                            <div><span class="token-comment"> */</span></div>
+                            <div><span class="token-keyword">export default function</span> <span class="token-function">JoinTheTeam</span>() {</div>
+                            <div class="pl-4"><span class="token-keyword">const</span> <span class="token-function">requirements</span> = [</div>
+                            <div class="pl-8"><span class="token-string">'Passion for code'</span>,</div>
+                            <div class="pl-8"><span class="token-string">'Hunger for growth'</span>,</div>
+                            <div class="pl-8"><span class="token-string">'Community mindset'</span></div>
+                            <div class="pl-4">];</div>
+                            <br>
+                            <div class="pl-4"><span class="token-keyword">return</span> (</div>
+                            <div class="pl-8">&lt;<span class="token-class">Container</span>&gt;</div>
+                            <div class="pl-12">&lt;<span class="token-class">Mission</span> <span class="token-tag">vision</span>=<span class="token-string">"Forge Silicon Valley in Central India"</span> /&gt;</div>
+                            <div class="pl-12">&lt;<span class="token-class">Values</span>&gt;</div>
+                            <div class="pl-16">&lt;<span class="token-tag">Innovation</span>&gt;Pushing boundaries.&lt;/<span class="token-tag">Innovation</span>&gt;</div>
+                            <div class="pl-16">&lt;<span class="token-tag">Community</span>&gt;Stronger together.&lt;/<span class="token-tag">Community</span>&gt;</div>
+                            <div class="pl-16">&lt;<span class="token-tag">Growth</span>&gt;Accelerating careers.&lt;/<span class="token-tag">Growth</span>&gt;</div>
+                            <div class="pl-12">&lt;/<span class="token-class">Values</span>&gt;</div>
+                            <div class="pl-12">&lt;<span class="token-tag">Button</span> <span class="token-tag">onClick</span>={<span class="token-function">joinMovement</span>}&gt;</div>
+                            <div class="pl-16">Apply Now</div>
+                            <div class="pl-12">&lt;/<span class="token-tag">Button</span>&gt;</div>
+                            <div class="pl-8">&lt;/<span class="token-class">Container</span>&gt;</div>
+                            <div class="pl-4">);</div>
+                            <div>};</div>
+                            <br>
+                            <div><button class="exec-btn" onclick="runManifestoBuild()">▷ Run Build & Join</button></div>
+                            <div class="text-gray-600 mt-4">// End of file</div>
+                            <div class="text-gray-700">// .</div>
+                            <div class="text-gray-800">// .</div>
+                        </div>
+                    </div>
+
+                    <!-- 4. team.json -->
+                    <div id="view-team" class="hidden flex h-full pt-4 file-view">
+                        <div class="w-12 text-gray-600 text-right pr-3 select-none border-r border-ide-border/30 h-full"><div class="line-number">1</div><div class="line-number">2</div><div class="line-number">3</div><div class="line-number">4</div><div class="line-number">5</div><div class="line-number">6</div><div class="line-number">7</div><div class="line-number">8</div><div class="line-number">9</div><div class="line-number">10</div><div class="line-number">11</div><div class="line-number">12</div><div class="line-number">13</div><div class="line-number">14</div><div class="line-number">15</div></div>
+                        <div class="flex-1 pl-4 overflow-auto pb-64">
+                            <div>{</div>
+                            <div class="pl-4"><span class="token-tag">"organization"</span>: <span class="token-string">"Cracked Digital"</span>,</div>
+                            <div class="pl-4"><span class="token-tag">"hq"</span>: <span class="token-string">"Indore, India"</span>,</div>
+                            <div class="pl-4"><span class="token-tag">"core_team"</span>: [</div>
+                            <!-- Team Member Rows -->
+                            <div class="pl-8 team-row">
+                                <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=100&h=100&fit=crop" class="code-avatar" onclick="openTeamModal('https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?w=600&h=600&fit=crop', 'Daksh Kitukale')">
+                                <span class="token-string">"Daksh Kitukale"</span>,
+                            </div>
+                            <div class="pl-8 team-row">
+                                <img src="https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=100&h=100&fit=crop" class="code-avatar" onclick="openTeamModal('https://images.unsplash.com/photo-1527980965255-d3b416303d12?w=600&h=600&fit=crop', 'Dhiraj Choudhary')">
+                                <span class="token-string">"Dhiraj Choudhary"</span>,
+                            </div>
+                            <div class="pl-8 team-row">
+                                <img src="https://images.unsplash.com/photo-1599566150163-29194dcaad36?w=100&h=100&fit=crop" class="code-avatar" onclick="openTeamModal('https://images.unsplash.com/photo-1599566150163-29194dcaad36?w=600&h=600&fit=crop', 'Deepansh Jain')">
+                                <span class="token-string">"Deepansh Jain"</span>,
+                            </div>
+                             <div class="pl-8 team-row">
+                                <img src="https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=100&h=100&fit=crop" class="code-avatar" onclick="openTeamModal('https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?w=600&h=600&fit=crop', 'Mukund Solanki')">
+                                <span class="token-string">"Mukund Solanki"</span>,
+                            </div>
+                            <div class="pl-8 team-row"><span class="token-string">"Pratham Yadav"</span>,</div>
+                            <div class="pl-8 team-row"><span class="token-string">"Gyaneshwar Choudhary"</span></div>
+                            <div class="pl-4">],</div>
+                            <div class="pl-4"><span class="token-tag">"hiring_status"</span>: <span class="token-keyword">true</span></div>
+                            <div>}</div>
+                            <br><br>
+                        </div>
+                    </div>
+
+                    <!-- 5. events.log -->
+                    <div id="view-events" class="hidden flex h-full pt-4 font-mono file-view">
+                        <div class="w-12 text-gray-600 text-right pr-3 select-none border-r border-ide-border/30 h-full"><div class="line-number">1</div><div class="line-number">2</div><div class="line-number">3</div><div class="line-number">4</div><div class="line-number">5</div><div class="line-number">6</div><div class="line-number">7</div><div class="line-number">8</div><div class="line-number">9</div><div class="line-number">10</div><div class="line-number">11</div><div class="line-number">12</div><div class="line-number">13</div><div class="line-number">14</div><div class="line-number">15</div></div>
+                        <div class="flex-1 pl-4 overflow-auto max-w-4xl pb-64">
+                            <div class="text-gray-500 mb-6"># System Event Log <button class="exec-btn" onclick="exec('tail -f events.log')">▷ Watch</button></div>
+                            
+                            <!-- Upcoming 1 -->
+                            <div class="event-entry upcoming">
+                                <div class="event-header">
+                                    <span class="text-green-400 font-bold">[UPCOMING]</span>
+                                    <span class="event-title">2025-11-16: 8-Hour Hackathon</span>
+                                    <button class="exec-btn" onclick="joinEvent('https://www.youtube.com')">▷ Join</button>
+                                </div>
+                                <div class="event-desc text-sm text-gray-400 pl-4 border-l border-gray-800 ml-1">
+                                    Status: REG_OPEN<br>
+                                    Location: Indore Node<br>
+                                    Mode: Survival
+                                </div>
+                            </div>
+
+                            <!-- Upcoming 2 -->
+                            <div class="event-entry upcoming">
+                                <div class="event-header">
+                                    <span class="text-green-400 font-bold">[UPCOMING]</span>
+                                    <span class="event-title">2025-11-XX: IoT + Hacking</span>
+                                    <button class="exec-btn" disabled style="opacity:0.5">▷ Pending</button>
+                                </div>
+                                <div class="event-desc text-sm text-gray-400 pl-4 border-l border-gray-800 ml-1">
+                                    Status: ANNOUNCED<br>
+                                    Focus: Hardware Security
+                                </div>
+                            </div>
+
+                            <!-- Past 1 -->
+                            <div class="event-entry past">
+                                <div class="event-header">
+                                    <span class="text-blue-500 font-bold">[COMPLETED]</span>
+                                    <span class="text-gray-400">2025-10-04: Zero to Hero Open Source</span>
+                                </div>
+                                <div class="event-desc text-sm text-gray-500 pl-4 border-l border-gray-800 ml-1">
+                                     attendees: 25+<br>
+                                    duration: 3h
+                                </div>
+                                <div class="photo-strip">
+                                    <div class="photo-thumb" style="background-image: url('https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=100&h=60&fit=crop')" onclick="openGallery('opensource')"></div>
+                                    <div class="photo-thumb" style="background-image: url('https://images.unsplash.com/photo-1531482615713-2afd69097998?w=100&h=60&fit=crop')" onclick="openGallery('opensource')"></div>
+                                </div>
+                            </div>
+
+                            <!-- Past 2 -->
+                            <div class="event-entry past">
+                                <div class="event-header">
+                                    <span class="text-blue-500 font-bold">[COMPLETED]</span>
+                                    <span class="text-gray-400">2025-09-27: LinkedIn Workshop</span>
+                                </div>
+                                <div class="event-desc text-sm text-gray-500 pl-4 border-l border-gray-800 ml-1">
+                                    attendees: 50+<br>
+                                    duration: 1h
+                                </div>
+                                <div class="photo-strip">
+                                    <div class="photo-thumb" style="background-image: url('https://images.unsplash.com/photo-1557804506-669a67965ba0?w=100&h=60&fit=crop')" onclick="openGallery('linkedin')"></div>
+                                    <div class="photo-thumb" style="background-image: url('https://images.unsplash.com/photo-1556761175-5973dc0f32e7?w=100&h=60&fit=crop')" onclick="openGallery('linkedin')"></div>
+                                </div>
+                            </div>
+                            <br><br><br>
+                        </div>
+                    </div>
+
+                    <!-- 6. contact.html -->
+                    <div id="view-contact" class="hidden flex h-full pt-4 file-view">
+                        <div class="w-12 text-gray-600 text-right pr-3 select-none border-r border-ide-border/30 h-full"><div class="line-number">1</div><div class="line-number">2</div><div class="line-number">3</div><div class="line-number">4</div><div class="line-number">5</div><div class="line-number">6</div><div class="line-number">7</div><div class="line-number">8</div><div class="line-number">9</div><div class="line-number">10</div><div class="line-number">11</div><div class="line-number">12</div></div>
+                        <div class="flex-1 pl-4 overflow-auto pb-64">
+                             <div class="text-gray-500">&lt;!-- Styles for contact form --&gt;</div>
+                             <div>&lt;<span class="token-tag">style</span>&gt;</div>
+                             <div class="pl-4">.contact-form { display: flex; flex-direction: column; gap: 10px; }</div>
+                             <div class="pl-4">.input { background: #333; color: #fff; }</div>
+                             <div>&lt;/<span class="token-tag">style</span>&gt;</div>
+                             <br>
+                             <div>&lt;<span class="token-tag">form</span> <span class="token-tag">action</span>=<span class="token-string">"/api/contact"</span>&gt;</div>
+                             <div class="pl-4">&lt;<span class="token-tag">input</span> <span class="token-tag">type</span>=<span class="token-string">"email"</span> <span class="token-tag">placeholder</span>=<span class="token-string">"admin@cracked.digital"</span> /&gt;</div>
+                             <div class="pl-4">&lt;<span class="token-tag">button</span>&gt;Contact Now&lt;/<span class="token-tag">button</span>&gt;</div>
+                             <div>&lt;/<span class="token-tag">form</span>&gt;</div>
+                             <br>
+                             <div><button class="exec-btn" onclick="startContactFlow()">▷ Contact Now</button></div>
+                             <br><br>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TERMINAL WRAPPER (Overlay) -->
+                <div id="terminal-wrapper" class="absolute bottom-0 w-full z-20 bg-ide-bg shadow-2xl">
+                    <div class="resizer" id="terminal-resizer"></div>
+                    <div id="terminal-panel" class="bg-ide-sidebar border-t border-ide-border flex flex-col" style="height: 12rem;">
+                        <div class="flex items-center px-4 h-8 gap-4 text-xs uppercase text-gray-500 border-b border-ide-border select-none bg-ide-activity flex-shrink-0">
+                            <span class="text-white border-b border-white h-full flex items-center cursor-pointer font-bold">Terminal</span>
+                        </div>
+                        <div class="flex-1 p-3 font-mono text-xs overflow-auto bg-[#000000]" id="main-terminal">
+                            <div class="text-gray-500">Cracked Digital Console [v2.4.0]</div>
+                            <div id="term-history"><div><span class="text-green-400">guest@cracked:~$</span> <span class="text-white">./init</span></div></div>
+                            <div class="flex items-center mt-1"><span class="mr-2 text-green-400" id="term-prompt">guest@cracked:~$</span><input type="text" id="term-input" class="bg-transparent border-none outline-none text-white flex-1" autocomplete="off" spellcheck="false"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="h-6 bg-ide-accent/10 border-t border-ide-border flex items-center px-3 justify-between text-xs select-none flex-shrink-0 text-white">
+            <div class="flex items-center gap-3"><span class="flex items-center gap-1"><i data-lucide="git-branch" class="w-3 h-3"></i> main*</span></div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Team Modal -->
+    <div id="team-modal" class="custom-modal">
+        <div class="modal-content text-center">
+            <i data-lucide="x" class="modal-close-btn" onclick="closeTeamModal()"></i>
+            <img id="team-modal-img" src="" class="w-48 h-48 rounded-full mx-auto mb-4 border-2 border-white object-cover">
+            <h3 id="team-modal-name" class="text-2xl font-bold text-white"></h3>
+            <p class="text-neon mt-2 font-mono">Core Member</p>
+        </div>
+    </div>
+
+    <!-- Hiring Modal -->
+    <div id="hiring-modal" class="custom-modal">
+        <div class="modal-content">
+            <i data-lucide="x" class="modal-close-btn" onclick="closeHiringModal()"></i>
+            <h3 class="text-2xl font-bold text-white mb-6 flex items-center gap-2"><i data-lucide="briefcase" class="text-neon"></i> Hire Talent</h3>
+            <div class="space-y-4">
+                <a href="https://wa.me/919669384428" target="_blank" class="flex items-center gap-4 p-4 rounded bg-green-900/20 border border-green-500/30 hover:bg-green-900/40 transition-colors">
+                    <i data-lucide="message-circle" class="w-6 h-6 text-green-500"></i>
+                    <div>
+                        <div class="font-bold text-white">WhatsApp Us</div>
+                        <div class="text-sm text-gray-400">+91 9669384428</div>
+                    </div>
+                </a>
+                <a href="mailto:crackeddigitalindorechapter@gmail.com" class="flex items-center gap-4 p-4 rounded bg-blue-900/20 border border-blue-500/30 hover:bg-blue-900/40 transition-colors">
+                    <i data-lucide="mail" class="w-6 h-6 text-blue-500"></i>
+                    <div>
+                        <div class="font-bold text-white">Email Us</div>
+                        <div class="text-sm text-gray-400">crackeddigitalindorechapter@gmail.com</div>
+                    </div>
+                </a>
+            </div>
+            <p class="text-xs text-center text-gray-600 mt-6">We reply within 24 hours.</p>
+        </div>
+    </div>
+
+    <!-- Manifesto Success Modal -->
+    <div id="manifesto-modal" class="custom-modal">
+        <div class="modal-content text-center border-green-500/50">
+            <i data-lucide="x" class="modal-close-btn" onclick="closeManifestoModal()"></i>
+            <div class="w-16 h-16 bg-green-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="check" class="w-8 h-8 text-green-500"></i>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-2">Execution Successful</h3>
+            <p class="text-gray-400 mb-6">You have successfully built the manifesto. Join our community to deploy your potential.</p>
+            <a href="https://chat.whatsapp.com/placeholder" target="_blank" class="inline-block px-6 py-3 bg-green-600 text-white font-bold rounded hover:bg-green-500 transition-colors">
+                <i data-lucide="users" class="w-4 h-4 inline mr-2"></i> Join WhatsApp Community
+            </a>
+        </div>
+    </div>
+
+    <!-- Sudo Restricted Modal -->
+    <div id="sudo-modal" class="custom-modal">
+        <div class="modal-content text-center border-red-500/50">
+            <i data-lucide="x" class="modal-close-btn" onclick="document.getElementById('sudo-modal').classList.remove('open')"></i>
+            <div class="w-16 h-16 bg-red-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="lock" class="w-8 h-8 text-red-500"></i>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-2">Access Denied</h3>
+            <p class="text-gray-400 mb-6">Sudo privileges are reserved for the core team.</p>
+            <button onclick="document.getElementById('sudo-modal').classList.remove('open'); openFile('jointheteam');" class="inline-block px-6 py-3 bg-neon text-black font-bold rounded hover:bg-white transition-colors">
+                Join Core Team
+            </button>
+        </div>
+    </div>
+
+    <!-- Gallery Modal -->
+    <div id="gallery-modal" class="fixed inset-0 hidden flex items-center justify-center z-[250] bg-black/95">
+        <div class="absolute inset-0" onclick="closeGallery()"></div>
+        <div class="gallery-content relative z-10 w-full max-w-4xl p-4">
+            <button onclick="closeGallery()" class="absolute top-0 right-0 p-4 text-white hover:text-red-500 z-20"><i data-lucide="x" class="w-8 h-8"></i></button>
+            <h2 class="text-2xl font-bold text-white mb-6 border-b border-gray-800 pb-2">Event Gallery</h2>
+            <div class="gallery-grid" id="gallery-grid">
+                <!-- Images injected via JS -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // --- GLOBAL STATE ---
+        let openFiles = []; 
+        let activeFile = null;
+        const fileMetadata = {
+            'readme': { name: 'README.md', icon: 'info', color: 'text-blue-400' },
+            'hiring': { name: 'hiring.md', icon: 'file-text', color: 'text-green-400' },
+            'jointheteam': { name: 'joinTheTeam.js', icon: 'file-code', color: 'text-purple-400' },
+            'team': { name: 'team.json', icon: 'file-json', color: 'text-yellow-400' },
+            'events': { name: 'events.log', icon: 'file-clock', color: 'text-gray-400' },
+            'contact': { name: 'contact.html', icon: 'file-code-2', color: 'text-orange-400' }
+        };
+
+        const fileMapping = {
+            'readme.md': 'readme',
+            'hiring.md': 'hiring',
+            'jointheteam.js': 'jointheteam',
+            'team.json': 'team',
+            'events.log': 'events',
+            'contact.html': 'contact'
+        };
+
+        // --- MODAL LOGIC ---
+        function openTeamModal(img, name) {
+            document.getElementById('team-modal-img').src = img;
+            document.getElementById('team-modal-name').innerText = name;
+            document.getElementById('team-modal').classList.add('open');
+        }
+        function closeTeamModal() { document.getElementById('team-modal').classList.remove('open'); }
+        function openHiringModal() { document.getElementById('hiring-modal').classList.add('open'); }
+        function closeHiringModal() { document.getElementById('hiring-modal').classList.remove('open'); }
+        function closeManifestoModal() { document.getElementById('manifesto-modal').classList.remove('open'); }
+
+        window.onclick = function(event) {
+            if (event.target.classList.contains('custom-modal')) {
+                event.target.classList.remove('open');
+            }
+        }
+
+        // --- GALLERY LOGIC ---
+        const eventPhotos = {
+            'linkedin': [
+                'https://images.unsplash.com/photo-1557804506-669a67965ba0?w=600&h=400&fit=crop',
+                'https://images.unsplash.com/photo-1556761175-5973dc0f32e7?w=600&h=400&fit=crop',
+                'https://images.unsplash.com/photo-1515187029135-18ee286d815b?w=600&h=400&fit=crop',
+                'https://images.unsplash.com/photo-1542744173-8e7e53415bb0?w=600&h=400&fit=crop'
+            ],
+            'opensource': [
+                'https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=600&h=400&fit=crop',
+                'https://images.unsplash.com/photo-1531482615713-2afd69097998?w=600&h=400&fit=crop',
+                'https://images.unsplash.com/photo-1504384308090-c54be830a996?w=600&h=400&fit=crop'
+            ]
+        };
+
+        function openGallery(eventId) {
+            const modal = document.getElementById('gallery-modal');
+            const grid = document.getElementById('gallery-grid');
+            grid.innerHTML = '';
+            const photos = eventPhotos[eventId] || [];
+            photos.forEach(src => {
+                const img = document.createElement('img');
+                img.src = src;
+                img.className = 'gallery-img cursor-pointer hover:opacity-80 transition-opacity';
+                img.onclick = () => window.open(src, '_blank');
+                grid.appendChild(img);
+            });
+            modal.classList.remove('hidden');
+        }
+        function closeGallery() { document.getElementById('gallery-modal').classList.add('hidden'); }
+
+        // --- FAQ TOGGLE ---
+        function toggleFAQ(element) {
+            element.classList.toggle('active');
+            const icon = element.querySelector('svg');
+            if (element.classList.contains('active')) icon.style.transform = 'rotate(180deg)';
+            else icon.style.transform = 'rotate(0deg)';
+        }
+
+        // --- MANIFESTO RUN ---
+        function runManifestoBuild() {
+            exec('npm run build:jointheteam');
+            setTimeout(() => { document.getElementById('manifesto-modal').classList.add('open'); }, 1500);
+        }
+
+        // --- SOCIAL RUN ---
+        function runSocial(platform) {
+            exec(`./open_${platform}.sh`);
+            setTimeout(() => {
+                const links = { whatsapp: 'https://whatsapp.com', linkedin: 'https://linkedin.com', email: 'mailto:crackeddigitalindorechapter@gmail.com', instagram: 'https://instagram.com' };
+                window.open(links[platform], '_blank');
+            }, 800);
+        }
+
+        // --- MODE SWITCHING ---
+        function switchMode(mode) {
+            document.getElementById('intro-modal').style.display = 'none';
+            if (mode === 'gui') {
+                document.getElementById('gui-interface').classList.remove('hidden');
+                document.getElementById('ide-interface').classList.add('hidden');
+                document.getElementById('ide-interface').classList.remove('flex');
+            } else {
+                document.getElementById('gui-interface').classList.add('hidden');
+                document.getElementById('ide-interface').classList.remove('hidden');
+                document.getElementById('ide-interface').classList.add('flex');
+                if (openFiles.length === 0) openFile('readme');
+            }
+        }
+
+        // --- FILE SYSTEM LOGIC ---
+        function openFile(fileId) {
+            if (!openFiles.includes(fileId)) openFiles.push(fileId);
+            activeFile = fileId;
+            renderTabs();
+            renderView();
+            updateSidebarHighlight();
+        }
+
+        function closeFile(fileId, event) {
+            if (event) event.stopPropagation();
+            openFiles = openFiles.filter(id => id !== fileId);
+            if (activeFile === fileId) activeFile = openFiles.length > 0 ? openFiles[openFiles.length - 1] : null;
+            renderTabs();
+            renderView();
+            updateSidebarHighlight();
+        }
+
+        function renderTabs() {
+            const container = document.getElementById('tabs-container');
+            container.innerHTML = '';
+            openFiles.forEach(fileId => {
+                const meta = fileMetadata[fileId];
+                const isActive = fileId === activeFile;
+                const tab = document.createElement('div');
+                tab.className = `tab-item ${isActive ? 'active' : 'inactive'}`;
+                tab.onclick = () => openFile(fileId);
+                tab.innerHTML = `<i data-lucide="${meta.icon}" class="w-3 h-3 ${meta.color}"></i><span>${meta.name}</span><span class="tab-close" onclick="closeFile('${fileId}', event)"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></span>`;
+                container.appendChild(tab);
+            });
+            lucide.createIcons();
+        }
+
+        function renderView() {
+            document.querySelectorAll('.file-view').forEach(el => el.classList.add('hidden'));
+            document.getElementById('empty-state').classList.add('hidden');
+            if (activeFile) document.getElementById('view-' + activeFile).classList.remove('hidden');
+            else document.getElementById('empty-state').classList.remove('hidden');
+        }
+
+        function updateSidebarHighlight() {
+            document.querySelectorAll('.file-item').forEach(el => {
+                el.classList.remove('bg-ide-activity', 'border-l-2', 'border-ide-accent', 'border-transparent');
+                el.classList.add('border-l-2', 'border-transparent');
+            });
+            if (activeFile) {
+                const el = document.getElementById('file-' + activeFile);
+                if (el) {
+                    el.classList.add('bg-ide-activity', 'border-ide-accent');
+                    el.classList.remove('border-transparent');
+                }
+            }
+        }
+
+        // --- TERMINAL LOGIC ---
+        let contactStep = 0;
+        let contactData = { name: '', phone: '', email: '', message: '' };
+
+        function startContactFlow() {
+            const termHistory = document.getElementById('term-history');
+            const termPrompt = document.getElementById('term-prompt');
+            const termInput = document.getElementById('term-input');
+            const line = document.createElement('div');
+            line.innerHTML = `<br><span class="text-orange-400">>> INITIATING CONTACT...</span>`;
+            termHistory.appendChild(line);
+            contactStep = 1;
+            termPrompt.innerText = "Name:";
+            termPrompt.className = "mr-2 text-orange-400";
+            termInput.value = '';
+            termInput.focus();
+            document.getElementById('main-terminal').scrollTop = document.getElementById('main-terminal').scrollHeight;
+        }
+
+        function handleContactInput(val) {
+            const termHistory = document.getElementById('term-history');
+            const termPrompt = document.getElementById('term-prompt');
+            const termInput = document.getElementById('term-input');
+            const echo = document.createElement('div');
+            echo.innerHTML = `<span class="text-orange-400">${termPrompt.innerText}</span> <span class="text-white">${val}</span>`;
+            termHistory.appendChild(echo);
+
+            if (contactStep === 1) { contactData.name = val; contactStep = 2; termPrompt.innerText = "Phone:"; } 
+            else if (contactStep === 2) { contactData.phone = val; contactStep = 3; termPrompt.innerText = "Email:"; }
+            else if (contactStep === 3) { contactData.email = val; contactStep = 4; termPrompt.innerText = "Message:"; }
+            else if (contactStep === 4) {
+                contactData.message = val;
+                const sending = document.createElement('div');
+                sending.innerHTML = `<span class="text-blue-400">>> Transmitting to crackeddigitalindorechapter@gmail.com...</span>`;
+                termHistory.appendChild(sending);
+                setTimeout(() => {
+                    const sent = document.createElement('div');
+                    sent.innerHTML = `<span class="text-green-500">>> SENT.</span>`;
+                    termHistory.appendChild(sent);
+                    document.getElementById('main-terminal').scrollTop = document.getElementById('main-terminal').scrollHeight;
+                }, 800);
+                contactStep = 0;
+                termPrompt.innerText = "guest@cracked:~$";
+                termPrompt.className = "mr-2 text-green-400";
+            }
+            termInput.value = '';
+            document.getElementById('main-terminal').scrollTop = document.getElementById('main-terminal').scrollHeight;
+        }
+
+        function exec(cmd) {
+            const termHistory = document.getElementById('term-history');
+            const mainTerminal = document.getElementById('main-terminal');
+            const terminalPanel = document.getElementById('terminal-panel'); // For resize logic
+            const line = document.createElement('div');
+            line.innerHTML = `<span class="text-green-400">guest@cracked:~$</span> <span class="text-white">${cmd}</span>`;
+            termHistory.appendChild(line);
+            
+            // Auto-resize terminal if collapsed
+            if (terminalPanel.clientHeight < 50) {
+                terminalPanel.style.height = '12rem';
+            }
+
+            let response = '';
+            const args = cmd.trim().split(' ');
+            const command = args[0].toLowerCase();
+            const target = args[1]?.toLowerCase();
+
+            if (cmd.trim().startsWith('sudo')) {
+                document.getElementById('sudo-modal').classList.add('open');
+                response = `<div class="text-red-500">>> ACCESS DENIED: Core Privileges Required.</div>`;
+            } else if (command === 'help') {
+                response = `<div class="text-yellow-300">Commands: <br>- ls: List files<br>- open [file]: Open file<br>- close [file]: Close file<br>- clear: Clear terminal<br>- whoami: Check user<br>- cracked: ???</div>`;
+            } else if (command === 'clear') {
+                termHistory.innerHTML = '';
+                return;
+            } else if (command === 'ls') {
+                response = `<div class="grid grid-cols-2 gap-2 w-full text-sm">
+                    <span class="text-blue-400">readme.md</span>
+                    <span class="text-green-400">hiring.md</span>
+                    <span class="text-purple-400">joinTheTeam.js</span>
+                    <span class="text-yellow-400">team.json</span>
+                    <span class="text-gray-400">events.log</span>
+                    <span class="text-orange-400">contact.html</span>
+                </div>`;
+            } else if (command === 'open') {
+                if (fileMapping[target]) {
+                    openFile(fileMapping[target]);
+                    response = `<div class="text-green-400">>> Opening ${target}...</div>`;
+                } else {
+                    response = `<div class="text-red-400">File not found: ${target}</div>`;
+                }
+            } else if (command === 'close') {
+                if (fileMapping[target]) {
+                    closeFile(fileMapping[target]);
+                    response = `<div class="text-gray-400">>> Closed ${target}.</div>`;
+                } else {
+                    response = `<div class="text-red-400">File not found: ${target}</div>`;
+                }
+            } else if (command === 'cracked') {
+                response = `<div class="text-neon font-bold animate-pulse">>> SYSTEM BREACH DETECTED... WELCOME TO THE CORE. 🥚</div>`;
+            } else if (command === 'whoami') {
+                response = `<div class="text-gray-400">guest@central-india-node</div>`;
+            } else if (cmd.includes('grep')) response = `<div class="text-gray-400">./faq.md:7: Q: What is CRACKED?</div>`;
+            else if (cmd.includes('cat')) response = `<div class="text-gray-400">Mission: Forge Silicon Valley in Central India.</div>`;
+            else if (cmd.includes('build:jointheteam')) response = `<div class="text-blue-300">>> Building... [OK]</div>`;
+            else response = `<div class="text-gray-500">>> Executed.</div>`;
+
+            if (response) { const rDiv = document.createElement('div'); rDiv.innerHTML = response; termHistory.appendChild(rDiv); }
+            mainTerminal.scrollTop = mainTerminal.scrollHeight;
+        }
+
+        const termInput = document.getElementById('term-input');
+        termInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const val = termInput.value.trim();
+                if (contactStep > 0) handleContactInput(val);
+                else { exec(val); termInput.value = ''; }
+            }
+        });
+        document.getElementById('main-terminal').addEventListener('click', () => termInput.focus());
+
+        function joinEvent(url) { window.open(url, '_blank'); }
+
+        // Resizing
+        const resizer = document.getElementById('terminal-resizer');
+        const terminalPanel = document.getElementById('terminal-panel');
+        let isResizing = false, lastDownY = 0;
+        resizer.addEventListener('mousedown', (e) => { isResizing = true; lastDownY = e.clientY; document.body.style.cursor = 'row-resize'; });
+        document.addEventListener('mousemove', (e) => {
+            if (!isResizing) return;
+            const delta = lastDownY - e.clientY;
+            const newHeight = terminalPanel.clientHeight + delta;
+            if (newHeight > 32 && newHeight < window.innerHeight * 0.8) terminalPanel.style.height = `${newHeight}px`;
+            lastDownY = e.clientY;
+        });
+        document.addEventListener('mouseup', () => { isResizing = false; document.body.style.cursor = 'default'; });
+    </script>
+</body>
+</html>
